@@ -9,12 +9,12 @@ The application includes:
   appointments, and view treatment history.
 
 Core functionalities:
-✔ Role-based authentication using Flask-Login  
-✔ Appointment scheduling with double-booking prevention  
-✔ Dynamic dashboards for all users  
-✔ Treatment history stored and accessible  
-✔ Search functionality for doctors & patients  
-✔ Database generated programmatically (SQLite + SQLAlchemy)
+- Role-based authentication using Flask-Login  
+- Appointment scheduling with double-booking prevention  
+- Dynamic dashboards for all users  
+- Treatment history stored and accessible  
+- Search functionality for doctors & patients  
+- Database generated programmatically (SQLite + SQLAlchemy)
 
 This project is structured following standard Flask MVC design patterns and meets all constraints of 
 the MAD1 project guidelines.
