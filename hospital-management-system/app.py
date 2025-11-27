@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect,  url_for, flash
-from flask_login import LoginManager
-from werkzeug.security import generate_password_hash
+from flask_login import LoginManager, login_user
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from extensions import db
 from models import User
@@ -80,6 +80,9 @@ if __name__ == '__main__':
         db.create_all()
 
     app.run(debug = True)
+with app.app_context():
+    user = User.query.all()
+    print(user)
 
 
 
