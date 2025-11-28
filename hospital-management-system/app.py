@@ -26,6 +26,7 @@ def load_user(user_id):
 
 
 #Routes
+#Login route
 @app.route('/', methods=['GET','POST'])
 def login():
     if current_user.is_authenticated:
@@ -66,7 +67,7 @@ def login():
     return render_template('login.html')
 
 
-
+#Register route
 @app.route('/register', methods=['GET','POST'])
 def register():
     if request.method == "POST":
@@ -113,10 +114,44 @@ def register():
 
     return render_template('register.html')
 
+#Admin Dash Route
 @app.route('/admin/dashboard')
 @login_required
 def admin_dashboard():
-    return "<h2>Admin Dash</h2>"
+    if current_user.role != "admin":
+        flash("Unauthorized access!","danger")
+        return redirect(url_for('login'))
+    
+    doctor_count = User.query.filter_by(role="doctor").count()
+    patient_count = User.query.filter_by(role="patient").count()
+    appointment_count = Appointment.query.count()
+
+    return render_template(
+        "admin_dash.html",
+        doctor_count = doctor_count,
+        patient_count = patient_count,
+        appointment_count = appointment_count
+        )
+
+#Admin buttons
+@app.route('/admin/doctors')
+@login_required
+def admin_view_doctors():
+    return "<h3>Doctor Management</h3>"
+
+@app.route('/admin/patients')
+@login_required
+def admin_view_patients():
+    return "<h3>Patient List</h3>"
+
+@app.route('/admin/appointments')
+@login_required
+def admin_view_appointments():
+    return "<h3>Appointment List</h3>"
+
+
+
+
 
 @app.route('/doctor/dashboard')
 @login_required
@@ -135,14 +170,14 @@ def logout():
     flash("Logged out successfully.", "success")
     return redirect(url_for('login'))
 
+
+
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
 
     app.run(debug = True)
-with app.app_context():
-    user = User.query.all()
-    print(user)
+
 
 
 

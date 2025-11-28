@@ -1,0 +1,60 @@
+{% extends base.html %}
+
+{% block content %}
+<div class = "container mt-4">
+
+    <h2 class = "text-center mb-4">Admin Dashboard</h2>
+
+    <div class = "row">
+
+        {# Total Patients #}
+        <div class = "col-md-4">
+            <div class = "card shadow-sm text-center p-3">
+                <h5>Total Doctors</h5>
+                <h2>{{ doctor_count }}</h2>
+            </div>
+        </div>
+
+        {# Total Patients #}
+        <div class = "col-md-4">
+            <div class = "card shadow-sm text-center p-3">
+                <h5>Total Patients</h5>
+                <h2>{{ patient_count }}</h2>
+            </div>
+        </div>
+
+        {# Total Appointments #}
+        <div class = "col-md-4">
+            <div class = "card shadow-sm text-center p-3">
+                <h5>Total Appointments</h5>
+                <h2>{{ appointment_count }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <hr class = "my-4">
+
+    {# Admin Options #}
+    <div class = "row text-center">
+        <div class = "col-md-4">
+            <a href = "{{ url_for('admin_view_doctors') }}" class = "btn btn-primary w-100 mb-3">
+                Manage Doctors 
+            </a>
+        </div>
+
+        <div class = "col-md-4">
+            <a href = "{{ url_for('admin_view_patients') }}" class = "btn btn-primary w-100 mb-3">
+                View Patients
+            </a>
+        </div>
+        
+        <div class = "col-md-4">
+            <a href = "{{ url_for('admin_view_appointments') }}" class = "btn btn-primary w-100 mb-3">
+                View Appointments 
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
