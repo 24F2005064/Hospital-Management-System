@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect,  url_for, flash
-from flask_login import LoginManager, login_user
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user 
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from extensions import db
@@ -24,10 +24,48 @@ login_manager.login_view = "login"
 def load_user(user_id):
     return User.query.get(int(user_id))
 
+
 #Routes
 @app.route('/', methods=['GET','POST'])
 def login():
+    if current_user.is_authenticated:
+        if current_user.role == "admin":
+            return redirect(url_for('admin_dashboard'))
+        elif current_user.role == "doctor":
+            return redirect(url_for('doctor_dashboard'))
+        else:
+            return redirect(url_for('patient_dashboard'))
+        
+    if request.method == "POST":
+        email = request.form['email']
+        password = request.form['password']
+
+        #Find user by email
+        user = User.query.filter_by(email=email).first()
+
+        if not user:
+            flash("No account found with that email","danger")
+            return redirect(url_for('login'))
+        
+        #Check password
+        if not check_password_hash(user.password, password):
+            flash("Incorrect password. Please try again.","danger")
+            return redirect(url_for('login'))
+        
+        #Log user in
+        login_user(user)
+        flash("Logged in successfully!", "success")
+
+        #Role-based redirection
+        if user.role == "admin":
+            return redirect(url_for('admin_dashboard'))
+        elif user.role == "doctor":
+            return redirect(url_for('doctor_dashboard'))
+        else:
+            return redirect(url_for('patient_dashboard'))
     return render_template('login.html')
+
+
 
 @app.route('/register', methods=['GET','POST'])
 def register():
@@ -74,6 +112,28 @@ def register():
         return redirect(url_for('login'))
 
     return render_template('register.html')
+
+@app.route('/admin/dashboard')
+@login_required
+def admin_dashboard():
+    return "<h2>Admin Dash</h2>"
+
+@app.route('/doctor/dashboard')
+@login_required
+def doctor_dashboard():
+    return "<h2>Doctor Dash</h2>"
+
+@app.route('/patient/dashboard')
+@login_required
+def patient_dashboard():
+    return "<h2>Patient Dash</h2>"
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    flash("Logged out successfully.", "success")
+    return redirect(url_for('login'))
 
 if __name__ == '__main__':
     with app.app_context():
