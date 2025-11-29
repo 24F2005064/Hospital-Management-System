@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h3>{{ appointment.patient.name }} – Treatment Form</h3>
+
+    <form method="POST">
+
+        <div class="mb-3">
+            <label class="form-label">Diagnosis</label>
+            <textarea name="diagnosis" class="form-control" rows="3" required>{% if appointment.treatment %}{{ appointment.treatment.diagnosis }}{% endif %}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Prescription</label>
+            <textarea name="prescription" class="form-control" rows="3" required>{% if appointment.treatment %}{{ appointment.treatment.prescription }}{% endif %}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Additional Notes</label>
+            <textarea name="notes" class="form-control" rows="3">{% if appointment.treatment %}{{ appointment.treatment.notes }}{% endif %}</textarea>
+        </div>
+
+        <button class="btn btn-success">Save Treatment</button>
+        <a href="{{ url_for('doctor_appointment_details', appointment_id=appointment.id) }}" 
+           class="btn btn-secondary">Cancel</a>
+
+    </form>
+
+    <div class="mt-4">
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-primary">
+        ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

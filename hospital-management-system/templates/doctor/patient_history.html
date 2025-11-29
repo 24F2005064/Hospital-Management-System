@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h3>Medical History – {{ patient.name }}</h3>
+    <p><strong>Age:</strong> {{ patient.age }} | <strong>Gender:</strong> {{ patient.gender }}</p>
+
+    <hr>
+
+    {% if history %}
+        {% for appt in history %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    Appointment on {{ appt.date.strftime("%d-%m-%Y") }} at {{ appt.time.strftime("%I:%M %p") }}
+                </div>
+
+                <div class="card-body">
+                    <p><strong>Status:</strong> {{ appt.status }}</p>
+                        {% if appt.status == "completed" %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif appt.status == "cancelled" %}
+                            <span class="badge bg-danger">Cancelled</span>
+                        {% elif appt.status == "in_progress" %}
+                            <span class="badge bg-warning text-dark">In Progress</span>
+                        {% else %}
+                            <span class="badge bg-primary">Booked</span>
+                        {% endif %}
+
+                    {% if appt.treatment %}
+                        <p><strong>Diagnosis:</strong> {{ appt.treatment.diagnosis }}</p>
+                        <p><strong>Prescription:</strong> {{ appt.treatment.prescription }}</p>
+                        <p><strong>Notes:</strong> {{ appt.treatment.notes }}</p>
+                        <p><small class="text-muted">Added on: {{ appt.treatment.date_added.strftime("%d-%m-%Y %I:%M %p") }}</small></p>
+                    {% else %}
+                        <p class="text-muted">No treatment record for this appointment.</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-muted">No medical history found for this patient.</p>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-primary">
+        ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -16,8 +16,13 @@ class User(db.Model, UserMixin):
     #ROLE : admin/ doctor/ patient
     role = db.Column(db.String(20), nullable = False, default = "patient")
     
+    #For deletion/blacklisting
+    is_active = db.Column(db.Boolean, default = True)
+    
     #relationship(one to one)
     doctor_profile = db.relationship("Doctor", backref = "user", uselist = False)
+
+    patient_appointments = db.relationship("Appointment", backref="patient", lazy=True)
 
 
 class Department(db.Model):
@@ -41,7 +46,7 @@ class Doctor(db.Model):
     department_id = db.Column(db.Integer, db.ForeignKey('department.id'))
 
     #relationship(one to many)
-    appointment_id = db.relationship("Appointment", backref = "doctor", lazy=True)
+    appointment = db.relationship("Appointment", backref = "doctor", lazy=True)
 
 
 class Appointment(db.Model):
@@ -50,11 +55,12 @@ class Appointment(db.Model):
     id = db.Column(db.Integer, primary_key = True)
     patient_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable = False)
     doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), nullable = False)
-    date = db.Column(db.String(100), nullable = False)
-    time = db.Column(db.String(100), nullable = False)
+    date = db.Column(db.Date, nullable = False)
+    time = db.Column(db.Time, nullable = False)
+    symptoms = db.Column(db.String(500))
     status = db.Column(db.String(20), nullable = False, default = "booked")
 
-    treatment = db.relationship("Treatment", backref = "apppintment", uselist = False)
+    treatment = db.relationship("Treatment", backref = "appointment", uselist = False)
 
 
 class Treatment(db.Model):
@@ -66,3 +72,18 @@ class Treatment(db.Model):
     prescription = db.Column(db.Text)
     notes = db.Column(db.Text)
     date_added = db.Column(db.DateTime, default = datetime.utcnow)
+
+
+class DoctorAvailability(db.Model):
+    __tablename__ = "doctor_availability"
+
+    id = db.Column(db.Integer, primary_key=True)
+    doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), nullable=False)
+
+    date = db.Column(db.Date, nullable=False)
+    time_slot = db.Column(db.String(50), nullable=False)  
+
+    #No duplicates
+    __table_args__ = (
+        db.UniqueConstraint('doctor_id', 'date', 'time_slot'),
+    )

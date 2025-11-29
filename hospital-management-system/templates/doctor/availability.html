@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Set Your Weekly Availability</h2>
+    <p>Select the time slots you are available for the next 7 days.</p>
+
+    <form action="{{ url_for('save_availability') }}" method="POST">
+        <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Time Slot</th>
+                        {% for day in days %}
+                            <th>{{ day.strftime("%a %d %b") }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for slot in slots %}
+                    <tr>
+                        <td><strong>{{ slot }}</strong></td>
+
+                        {% for day in days %}
+                            <td>
+                                {% set key = (day, slot) %}
+                                <input type="checkbox"
+                                       name="availability"
+                                       value="{{ day.isoformat() }}||{{ slot }}"
+                                       {% if key in existing_slots %}checked{% endif %}>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <button class="btn btn-primary">Save Availability</button>
+    </form>
+
+    <div class="mt-4">
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-primary">
+        ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class = "mb-3">Add new doctor</h2>
+
+<form method="POST">
+    <h5 class = "mt-3">Doctor Account Details</h5>
+
+    <div class = "mb-3">
+        <label>Name</label>
+        <input type = "text" name = "name" class = "form-control" required>
+    </div>
+
+    <div class = "mb-3">
+        <label>Email</label>
+        <input type = "email" name = "email" class = "form-control" required>
+    </div>
+
+    <div class = "mb-3">
+        <label>Phone</label>
+        <input type = "text" name = "phone" class = "form-control" required>
+    </div>
+
+     <div class="mb-3">
+        <label>Gender</label>
+        <select name="gender" class="form-control" required>
+            <option disabled selected>Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Age</label>
+        <input type="number" name="age" class="form-control" required>
+    </div>
+
+    <h5>Doctor Profile Details</h5>
+    <div class = "mb-3">
+        <label>Specialization</label>
+        <input type = "text" name = "specialization" class = "form-control" required>
+    </div>
+
+    <div class = "mb-3">
+        <label>Department</label>
+        <select name = "department_id" class = "form-control">
+            <option disabled selected>Select Department</option>
+            {% for dept in departments %}
+                <option value = "{{dept.id}}">{{ dept.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <button class = "btn btn-primary w-100 mt-3">Add Doctor</button>
+</form>
+<a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary mt-3">
+            ← Back to Dashboard
+        </a>
+
+{% endblock %}

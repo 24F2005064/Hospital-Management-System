@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="mb-3">All Appointments</h2>
+
+<form method="GET" class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <input type="text" name="doctor_name" class="form-control"
+               placeholder="Search Doctor"
+               value="{{ request.args.get('doctor', '') }}">
+    </div>
+
+    <div class="col-md-3">
+        <input type="text" name="patient_name" class="form-control"
+               placeholder="Search Patient"
+               value="{{ request.args.get('patient', '') }}">
+    </div>
+
+    <div class="col-md-3">
+        <input type="date" name="date" class="form-control"
+               value="{{ request.args.get('date', '') }}">
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Filter</button>
+    </div>
+
+</form>
+
+
+<table class="table table-striped table-bordered">
+    <thead class="table-primary">
+        <tr>
+            <th>#</th>
+            <th>Doctor</th>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for app in appointments %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ app.doctor.user.name }}</td>
+            <td>{{ app.patient.name }}</td>
+            <td>{{ app.date }}</td>
+            <td>{{ app.time }}</td>
+
+            <td>
+                {% if app.status == "booked" %}
+                    <span class="badge bg-success">Booked</span>
+                {% elif app.status == "completed" %}
+                    <span class="badge bg-primary">Completed</span>
+                {% else %}
+                    <span class="badge bg-danger">Cancelled</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if app.status != "Cancelled" %}
+                <a href="{{ url_for('admin_cancel_appointment', appointment_id=app.id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Cancel this appointment?');">
+                   Cancel
+                </a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary mt-3">
+    ← Back to Dashboard
+</a>
+
+{% endblock %}
