@@ -1,61 +1,118 @@
 {% extends "base.html" %}
-
 {% block content %}
-<div class = "container mt-4">
 
-    <h2 class = "text-center mb-4">Admin Dashboard</h2>
+<div class="container mt-4">
 
-    <div class = "row">
+    <h2>Welcome Admin</h2>
 
-        {# Total Patients #}
-        <div class = "col-md-4">
-            <div class = "card shadow-sm text-center p-3">
-                <h5>Total Doctors</h5>
-                <h2>{{ doctor_count }}</h2>
-            </div>
+    <!-- Search + Create Doctor -->
+    <form method="GET" class="input-group mb-4">
+        <input type="text" class="form-control" name="search"
+               placeholder="doctor, patient, department..."
+               value="{{ search }}">
+        <button class="btn btn-primary">Search</button>
+
+        <a href="{{ url_for('admin_add_doctors') }}" class="btn btn-success ms-2">
+            Create
+        </a>
+    </form>
+
+    <!-- Registered Doctors -->
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            Registered Doctors
         </div>
+        <ul class="list-group list-group-flush">
+            {% for d in doctors %}
+            <li class="list-group-item d-flex justify-content-between">
+                {{ d.name }} — {{ d.doctor_profile.specialization }}
 
-        {# Total Patients #}
-        <div class = "col-md-4">
-            <div class = "card shadow-sm text-center p-3">
-                <h5>Total Patients</h5>
-                <h2>{{ patient_count }}</h2>
-            </div>
-        </div>
+                <div>
+                    <a href="{{ url_for('admin_edit_doctors', doctor_id=d.doctor_profile.id) }}"
+                        class="btn btn-warning btn-sm">Edit</a>
 
-        {# Total Appointments #}
-        <div class = "col-md-4">
-            <div class = "card shadow-sm text-center p-3">
-                <h5>Total Appointments</h5>
-                <h2>{{ appointment_count }}</h2>
-            </div>
-        </div>
+                    <a href="{{ url_for('admin_delete_doctor', doctor_id=d.doctor_profile.id) }}"
+                        class="btn btn-danger btn-sm"
+                        onclick="return confirm('Permanently delete this doctor? This cannot be undone!');">
+                        Delete
+                    </a>
 
+                    <a href="{{ url_for('admin_blacklist_doctor', doctor_id=d.doctor_profile.id) }}"
+                        class="btn btn-dark btn-sm"
+                        onclick="return confirm('Blacklist this doctor? They cannot log in again.');">
+                        Blacklist
+                    </a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
     </div>
 
-    <hr class = "my-4">
+    <!-- Registered Patients -->
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            Registered Patients
+        </div>
+        <ul class="list-group list-group-flush">
+            {% for p in patients %}
+            <li class="list-group-item d-flex justify-content-between">
+                {{ p.name }} — {{ p.email }}
 
-    {# Admin Options #}
-    <div class = "row text-center">
-        <div class = "col-md-4">
-            <a href = "{{ url_for('admin_view_doctors') }}" class = "btn btn-primary w-100 mb-3">
-                Manage Doctors 
-            </a>
+                <div>
+                    <a href="{{ url_for('admin_edit_patient', user_id=p.id) }}"
+                        class="btn btn-warning btn-sm">Edit</a>
+
+                    <a href="{{ url_for('admin_delete_patient', user_id=p.id) }}"
+                       class="btn btn-danger btn-sm">Delete</a>
+
+                    <a class="btn btn-dark btn-sm"
+                       onclick="alert('Blacklist logic can be added');">
+                       Blacklist
+                    </a>
+                    
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            Upcoming Appointments (Next 7 Days)
         </div>
 
-        <div class = "col-md-4">
-            <a href = "{{ url_for('admin_view_patients') }}" class = "btn btn-primary w-100 mb-3">
-                View Patients
-            </a>
-        </div>
-        
-        <div class = "col-md-4">
-            <a href = "{{ url_for('admin_view_appointments') }}" class = "btn btn-primary w-100 mb-3">
-                View Appointments 
-            </a>
-        </div>
-        
+        <table class="table table-bordered mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Sr No.</th>
+                    <th>Patient Name</th>
+                    <th>Doctor Name</th>
+                    <th>Department</th>
+                    <th>Patient History</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in appointments %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ a.patient.name }}</td>
+                    <td>{{ a.doctor.user.name }}</td>
+                    <td>{{ a.doctor.department.name }}</td>
+
+                    <td>
+                        <a href="{{url_for('admin_view_patient_history', patient_id=a.patient.id) }}"
+                           class="btn btn-info btn-sm">View</a>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
     </div>
 
 </div>
+
 {% endblock %}

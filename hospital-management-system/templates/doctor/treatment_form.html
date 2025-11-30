@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h3>Update Patient History</h3>
+
+    <p><strong>Patient Name:</strong> {{ appointment.patient.name }}</p>
+    <p><strong>Department:</strong> {{ appointment.doctor.department.name }}</p>
+
+    <form method="POST">
+
+        <!-- Visit Type -->
+        <div class="mb-3">
+            <label class="form-label">Visit Type</label>
+            <select name="visit_type" class="form-select">
+                <option value="In-person"
+                    {% if treatment and treatment.visit_type=='In-person' %}selected{% endif %}>
+                    In-person
+                </option>
+                <option value="Online"
+                    {% if treatment and treatment.visit_type=='Online' %}selected{% endif %}>
+                    Online
+                </option>
+            </select>
+        </div>
+
+        <!-- Tests Done -->
+        <div class="mb-3">
+            <label class="form-label">Tests Done</label>
+
+            <div id="test-container">
+                {% if treatment and treatment.test_done %}
+                    {% for test in treatment.test_done.split(',') %}
+                        <div class="input-group mb-2">
+                            <select name="test_done" class="form-select">
+                                {% for t in tests %}
+                                    <option value="{{ t }}" {% if t == test %}selected{% endif %}>
+                                        {{ t }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-danger remove-test" type="button">X</button>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="input-group mb-2">
+                        <select name="test_done" class="form-select">
+                            {% for t in tests %}
+                                <option value="{{ t }}">{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+            </div>
+
+            <button type="button" id="add-test" class="btn btn-outline-primary btn-sm">
+                + Add Another Test
+            </button>
+        </div>
+
+        <!-- Diagnosis -->
+        <div class="mb-3">
+            <label class="form-label">Diagnosis</label>
+            <textarea name="diagnosis" class="form-control" rows="2">{{ treatment.diagnosis if treatment else "" }}</textarea>
+        </div>
+
+        <!-- Medicines -->
+        <div class="mb-3">
+            <label class="form-label">Medicines</label>
+
+            <div id="med-container">
+                {% if treatment and treatment.medicines %}
+                    {% for medpair in treatment.medicines.split(',') %}
+                        {% set med, dose = medpair.split(':') %}
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <input type="text" name="med_name" class="form-control" value="{{ med }}" placeholder="Medicine Name">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" name="med_dose" class="form-control" value="{{ dose }}" placeholder="Dosage (e.g. 1-0-1)">
+                            </div>
+                            <div class="col-md-2">
+                                <button type="button" class="btn btn-danger remove-med">X</button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <input type="text" name="med_name" class="form-control" placeholder="Medicine Name">
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" name="med_dose" class="form-control" placeholder="Dosage (e.g. 1-0-1)">
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <button type="button" id="add-med" class="btn btn-outline-primary btn-sm">
+                + Add Medicine
+            </button>
+        </div>
+
+        <!-- Prescription -->
+        <div class="mb-3">
+            <label class="form-label">Prescription</label>
+            <textarea name="prescription" class="form-control" rows="2">{{ treatment.prescription if treatment else "" }}</textarea>
+        </div>
+
+        <button class="btn btn-success">Save</button>
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">Cancel</a>
+
+        <!-- INLINE JAVASCRIPT -->
+        <script>
+
+        document.getElementById("add-test").onclick = function () {
+            let container = document.getElementById("test-container");
+            let html = `
+                <div class="input-group mb-2">
+                    <select name="test_done" class="form-select">
+                        {% for t in tests %}
+                            <option value="{{ t }}">{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn btn-danger remove-test">X</button>
+                </div>
+            `;
+            container.insertAdjacentHTML("beforeend", html);
+        };
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-test")) {
+                e.target.parentElement.remove();
+            }
+        });
+
+        document.getElementById("add-med").onclick = function () {
+            let container = document.getElementById("med-container");
+            let html = `
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <input type="text" name="med_name" class="form-control" placeholder="Medicine Name">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" name="med_dose" class="form-control" placeholder="Dosage (e.g. 1-0-1)">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-danger remove-med">X</button>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML("beforeend", html);
+        };
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-med")) {
+                e.target.closest(".row").remove();
+            }
+        });
+
+        </script>
+
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .slot-green { background: green; color:white; }
+    .slot-red { background: red; color:white; }
+    .slot-selected { background: #003d99 !important; color:white; } /* Dark blue */
+</style>
+
+<div class="container mt-4">
+
+    <h3 class="mb-3">Select Appointment Slots</h3>
+    <p>You may select multiple slots before booking.</p>
+
+    <form method="POST" action="{{ url_for('patient_book') }}" id="bookingForm">
+
+        <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+
+        <!-- Container to store selected hidden inputs -->
+        <div id="selected_slots_container"></div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered text-center">
+
+                <thead class="table-primary">
+                    <tr>
+                        <th>Date</th>
+                        {% for slot in slots %}
+                            <th>{{ slot }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for day in days %}
+                    <tr>
+
+                        <td class="fw-bold bg-light">
+                            {{ day.strftime("%Y-%m-%d") }}
+                        </td>
+
+                        {% for slot in slots %}
+                            {% set slot_key = (day, slot) %}
+
+                            {# FINAL COLOR LOGIC #}
+                            {% if slot_key in booked_slots %}
+                                {% set class = "slot-red" %}
+                                {% set enabled = false %}
+                            {% elif slot_key in doctor_slots %}
+                                {% set class = "slot-green" %}
+                                {% set enabled = true %}
+                            {% else %}
+                                {% set class = "slot-red" %}
+                                {% set enabled = false %}
+                            {% endif %}
+
+                            <td>
+                                <div class="slot-box w-100 p-2 rounded {{ class }}"
+                                     data-date="{{ day.strftime('%Y-%m-%d') }}"
+                                     data-slot="{{ slot }}"
+                                     data-enabled="{{ '1' if enabled else '0' }}"
+                                     data-selected="0"
+                                     style="cursor:pointer;">
+                                    {{ slot }}
+                                </div>
+                            </td>
+
+                        {% endfor %}
+
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <button class="btn btn-primary mt-3">Book Selected Slots</button>
+        <a href="{{ url_for('patient_department', dept_id=doctor.department_id) }}"
+           class="btn btn-secondary mt-3">Back</a>
+
+    </form>
+</div>
+
+<script>
+// MULTIPLE SLOT SELECTION LOGIC
+document.querySelectorAll(".slot-box").forEach(box => {
+    box.addEventListener("click", () => {
+
+        if (box.dataset.enabled === "0") return;
+
+        let selected = box.dataset.selected === "1";
+        let key = box.dataset.date + "-" + box.dataset.slot.replaceAll(" ", "").replaceAll(":", "").replaceAll("-", "");
+
+        if (!selected) {
+            // SELECT this slot
+            box.dataset.selected = "1";
+            box.classList.remove("slot-green");
+            box.classList.add("slot-selected");
+
+            // Create hidden input
+            const hidden = document.createElement("input");
+            hidden.type = "hidden";
+            hidden.name = "selected_slots[]";
+            hidden.value = box.dataset.date + "||" + box.dataset.slot;
+            hidden.classList.add("slot-hidden-" + key);
+
+            document.getElementById("selected_slots_container").appendChild(hidden);
+
+        } else {
+            // UNSELECT this slot
+            box.dataset.selected = "0";
+            box.classList.remove("slot-selected");
+            box.classList.add("slot-green");
+
+            // Remove corresponding hidden input
+            const hidden = document.querySelector(".slot-hidden-" + key);
+            if (hidden) hidden.remove();
+        }
+
+    });
+});
+</script>
+
+{% endblock %}
+
+

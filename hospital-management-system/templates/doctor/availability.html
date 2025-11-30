@@ -1,51 +1,115 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="container mt-4">
-    <h2 class="text-center mb-4">Set Your Weekly Availability</h2>
-    <p>Select the time slots you are available for the next 7 days.</p>
+<style>
+    .slot-blue {
+        background: #d2e3ff;
+        color: black;
+    }
+    .slot-green {
+        background: green;
+        color: white;
+    }
+    .slot-red {
+        background: red;
+        color: white;
+    }
+</style>
 
-    <form action="{{ url_for('save_availability') }}" method="POST">
+<div class="container mt-4">
+
+    <h3 class="mb-3">Doctor's Availability</h3>
+    <p>Select your available time slots for the next 7 days.</p>
+
+    <form method="POST" action="{{ url_for('save_availability') }}">
+
         <div class="table-responsive">
-            <table class="table table-bordered text-center align-middle">
-                <thead class="table-dark">
+            <table class="table table-bordered align-middle text-center">
+
+                <thead class="table-primary">
                     <tr>
-                        <th>Time Slot</th>
-                        {% for day in days %}
-                            <th>{{ day.strftime("%a %d %b") }}</th>
+                        <th>Date</th>
+                        {% for slot in slots %}
+                            <th>{{ slot }}</th>
                         {% endfor %}
                     </tr>
                 </thead>
 
                 <tbody>
-                {% for slot in slots %}
+                {% for day in days %}
                     <tr>
-                        <td><strong>{{ slot }}</strong></td>
 
-                        {% for day in days %}
+                        <!-- Date -->
+                        <td class="fw-bold bg-light">
+                            {{ day.strftime("%d/%m/%Y") }}
+                        </td>
+
+                        {% for slot in slots %}
+                            {% set is_selected = (day, slot) in existing_slots %}
+
+                            {# choose class: blue before any save, else green/red #}
+                            {% if not existing_slots %}
+                                {% set slot_class = 'slot-blue' %}
+                            {% else %}
+                                {% if is_selected %}
+                                    {% set slot_class = 'slot-green' %}
+                                {% else %}
+                                    {% set slot_class = 'slot-red' %}
+                                {% endif %}
+                            {% endif %}
+
                             <td>
-                                {% set key = (day, slot) %}
-                                <input type="checkbox"
-                                       name="availability"
-                                       value="{{ day.isoformat() }}||{{ slot }}"
-                                       {% if key in existing_slots %}checked{% endif %}>
+                                <label class="slot-box w-100 p-2 rounded {{ slot_class }}"
+                                       style="cursor:pointer;">
+
+                                    <input type="checkbox"
+                                           name="availability"
+                                           value="{{ day.isoformat() }}||{{ slot }}"
+                                           {% if is_selected %}checked{% endif %}
+                                           hidden>
+
+                                    {{ slot }}
+
+                                </label>
                             </td>
+
                         {% endfor %}
                     </tr>
                 {% endfor %}
                 </tbody>
+
             </table>
         </div>
 
-        <button class="btn btn-primary">Save Availability</button>
+        <button class="btn btn-primary mt-3">Save Availability</button>
+        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary mt-3">Back</a>
+
     </form>
 
-    <div class="mt-4">
-        <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-primary">
-        ← Back to Dashboard
-        </a>
-    </div>
-
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll(".slot-box").forEach(function(box) {
+        box.addEventListener("click", function() {
+            const checkbox = box.querySelector('input[type="checkbox"]');
+
+            // toggle checkbox
+            checkbox.checked = !checkbox.checked;
+
+            // update colours
+            if (checkbox.checked) {
+                // selected → green
+                box.classList.remove("slot-red", "slot-blue");
+                box.classList.add("slot-green");
+            } else {
+                // unselected after save → red
+                box.classList.remove("slot-green");
+                box.classList.add("slot-red");
+            }
+        });
+    });
+});
+</script>
 
 {% endblock %}

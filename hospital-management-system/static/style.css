@@ -1,27 +1,25 @@
-.alert{
-    padding: 12px 16px;
-    font-size: 16px;
+/* Custom primary color for Bootstrap (ensure this is the dark color of your navbar) */
+:root {
+    --primary-color: #2a6a8c; 
+    
+    /* --- REVISED COLORS --- */
+    --logo-saathi-color: #f0f0f0; /* Use a very bright, almost white shade for contrast */
 }
 
-@keyframes slideFade{
-    from{
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0)
-    }
+/* Ensure bg-primary uses your dark color */
+.bg-primary {
+    background-color: var(--primary-color) !important;
 }
 
-.auto-flash{
-    animation: 
-    slideFade 0.4s ease-out,
-    fadeout 3s forwards ease-in-out;
+/* Base style for the whole logo (Sehat part is pure white) */
+.sehat-saathi-logo {
+    font-size: 1.5rem; 
+    color: white; /* 'Sehat' part remains pure white for maximum pop */
+    font-weight: 700; 
 }
 
-@keyframes fadeout{
-    0% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { opacity: 0; display: none; }
+/* Dedicated class for the 'Saathi' part */
+.sehat-saathi-logo .saathi-contrast {
+    color: var(--logo-saathi-color) !important; /* Forces the bright silver/gray */
+    font-weight: 400; 
 }

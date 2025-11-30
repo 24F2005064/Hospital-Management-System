@@ -39,7 +39,12 @@ class Doctor(db.Model):
     __tablename__ = "doctor"
     id = db.Column(db.Integer, primary_key = True)
     specialization = db.Column(db.String(200), nullable = False)
-    availability = db.Column(db.String(200))
+    experience = db.Column(db.String(100))      
+    qualification = db.Column(db.String(200))   
+    bio = db.Column(db.Text)
+    fee = db.Column(db.Integer)                 
+    photo = db.Column(db.String(300))  
+    license_no = db.Column(db.String(100), unique=True, nullable=False)         
 
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable = False)
 
@@ -52,15 +57,17 @@ class Doctor(db.Model):
 class Appointment(db.Model):
     __tablename__ = "appointment"
 
-    id = db.Column(db.Integer, primary_key = True)
-    patient_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable = False)
-    doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), nullable = False)
-    date = db.Column(db.Date, nullable = False)
-    time = db.Column(db.Time, nullable = False)
-    symptoms = db.Column(db.String(500))
-    status = db.Column(db.String(20), nullable = False, default = "booked")
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), nullable=False)
 
-    treatment = db.relationship("Treatment", backref = "appointment", uselist = False)
+    date = db.Column(db.Date, nullable=False)
+    slot = db.Column(db.String(50), nullable=False)  # e.g. "08:00 AM - 09:00 AM"
+
+    symptoms = db.Column(db.String(500))
+    status = db.Column(db.String(20), nullable=False, default="booked")
+
+    treatment = db.relationship("Treatment", backref="appointment", uselist=False)
 
 
 class Treatment(db.Model):
@@ -68,10 +75,17 @@ class Treatment(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     appointment_id = db.Column(db.Integer, db.ForeignKey('appointment.id'))
+
+    visit_type = db.Column(db.String(50))
+    test_done = db.Column(db.Text)
+    medicines = db.Column(db.Text)
+
     diagnosis = db.Column(db.Text)
     prescription = db.Column(db.Text)
     notes = db.Column(db.Text)
-    date_added = db.Column(db.DateTime, default = datetime.utcnow)
+
+    date_added = db.Column(db.DateTime, default=datetime.utcnow)
+
 
 
 class DoctorAvailability(db.Model):

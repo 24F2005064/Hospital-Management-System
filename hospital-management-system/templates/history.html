@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Patient History</h2>
+        <a href="{{ back_url }}" class="btn btn-outline-primary">Back</a>
+    </div>
+
+    <p><strong>Patient Name:</strong> {{ patient.name }}</p>
+
+    <hr>
+
+    <div class="table-responsive">
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Visit No.</th>
+                <th>Visit Type</th>
+                <th>Tests Done</th>
+                <th>Diagnosis</th>
+                <th>Prescription</th>
+                <th>Medicines</th>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% if history %}
+            {% for appt in history %}
+            <tr>
+                <td>{{ loop.index }}</td>
+
+                <td>
+                    {% if appt.treatment %}
+                        {{ appt.treatment.visit_type }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if appt.treatment %}
+                        {{ appt.treatment.test_done.replace(',', ', ') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if appt.treatment %}
+                        {{ appt.treatment.diagnosis }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if appt.treatment %}
+                        {{ appt.treatment.prescription }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if appt.treatment %}
+                        {% for med in appt.treatment.medicines.split(',') %}
+                            {{ med }}<br>
+                        {% endfor %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>{{ appt.doctor.user.name }}</td>
+                <td>{{ appt.doctor.department.name }}</td>
+                <td>{{ appt.date.strftime("%d-%m-%Y") }}</td>
+            </tr>
+            {% endfor %}
+
+        {% else %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">
+                    No medical history found.
+                </td>
+            </tr>
+        {% endif %}
+
+        </tbody>
+    </table>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -15,7 +15,9 @@
         {# Navbar #} 
         <nav class="navbar navbar-dark bg-primary">
             <div class="container">
-                <a class="navbar-brand fw-bold" href="/">CarePoint</a>
+                <a class="navbar-brand fw-bold" href="/">
+                    <span class="sehat-saathi-logo">Sehat<span class="saathi-contrast">Saathi</span></span>
+                </a>
 
                 {# logout for logged in users #}
                 {% if current_user.is_authenticated %}
@@ -23,7 +25,6 @@
                 {% endif %}
             </div>
         </nav>
-    
         {# Flash messages #}
         <div class = "container d-flex justify-content-center">
             <div style="width: 100%; max-width: 600px;">
