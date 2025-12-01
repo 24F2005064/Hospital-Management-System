@@ -448,7 +448,7 @@ def admin_edit_doctors(doctor_id):
         photo_path = doctor.photo  
 
         if photo_file and photo_file.filename != "":
-            filename = photo_file.filename
+            filename = secure_filename(photo_file.filename)
 
             #Restrict file types
             if not filename.lower().endswith(('.png', '.jpg', '.jpeg')):
