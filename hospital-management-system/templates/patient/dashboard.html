@@ -13,55 +13,68 @@
         </div>
     </div>
 
-    <!-- DEPARTMENTS -->
-    <h5>Departments</h5>
+    
+    <div class="admin-section">
+        <div class="section-title">Departments</div>
 
-    <div class="card p-3 mb-4">
         {% for dept in departments %}
-            <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
-                <span>{{ dept.name }}</span>
-                <a href="{{ url_for('patient_department', dept_id=dept.id) }}"
-                   class="btn btn-sm btn-primary">View Details</a>
-            </div>
+        <div class="admin-row">
+            <span>{{ dept.name }}</span>
+
+            <a href="{{ url_for('patient_department', dept_id=dept.id) }}"
+               class="btn view-btn btn-sm">
+               View Details
+            </a>
+        </div>
         {% endfor %}
     </div>
 
-    <!-- UPCOMING APPOINTMENTS -->
-    <h5>Upcoming Appointments</h5>
 
-    <table class="table table-bordered">
-        <thead class="table-light">
-            <tr>
-                <th>Sr No.</th>
-                <th>Doctor Name</th>
-                <th>Dept</th>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+    <div class="admin-section">
+        <div class="section-title">Upcoming Appointments</div>
 
-        <tbody>
-            {% for appt in upcoming %}
-            <tr>
-                <td>{{ loop.index }}</td>
-                <td>Dr. {{ appt.doctor.user.name }}</td>
-                <td>{{ appt.doctor.department.name }}</td>
-                <td>{{ appt.date.strftime("%d/%m/%Y") }}</td>
-                <td>{{ appt.slot }}</td>
-                <td>
-                    <a href="{{ url_for('patient_cancel_appointment', appointment_id=appt.id) }}"
-                       class="btn btn-sm btn-danger"
-                       onclick="return confirm('Cancel this appointment?');">
-                       cancel
-                    </a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
+        {% if upcoming %}
+        <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Sr No.</th>
+                    <th>Doctor Name</th>
+                    <th>Dept</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
 
-    </table>
+            <tbody>
+                {% for appt in upcoming %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>Dr. {{ appt.doctor.user.name }}</td>
+                    <td>{{ appt.doctor.department.name }}</td>
+                    <td>{{ appt.date.strftime("%d/%m/%Y") }}</td>
+                    <td>{{ appt.slot }}</td>
+                    <td>
+                        <a href="{{ url_for('patient_cancel_appointment', appointment_id=appt.id) }}"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('Cancel this appointment?');">
+                           Cancel
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+        </div>
+
+        {% else %}
+        <p class="text-muted mt-2">No upcoming appointments.</p>
+        {% endif %}
+    </div>
 
 </div>
 
 {% endblock %}
+

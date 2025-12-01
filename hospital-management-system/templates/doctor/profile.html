@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="text-end">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn-back-inside">
+        ← Back
+    </a>
+</div>
+
+<div class="text-center">
+
+    <!-- Profile Image -->
+    <img src="{{ url_for('static', filename=doctor.photo) }}"
+         class="doctor-profile-photo mb-3">
+
+    <h2 class="fw-bold">{{ doctor.user.name }}</h2>
+    <p class="text-muted mb-1">{{ doctor.department.name }}</p>
+    <p class="text-muted">{{ doctor.specialization }}</p>
+
+    <hr class="my-4" style="width: 60%; margin: auto;">
+
+
+    <div class="doctor-profile-box mx-auto text-start mt-4">
+
+        <p><strong>Email:</strong> {{ doctor.user.email }}</p>
+        <p><strong>Phone:</strong> {{ doctor.user.phone }}</p>
+        <p><strong>Experience:</strong> {{ doctor.experience }} years</p>
+        <p><strong>Qualification:</strong> {{ doctor.qualification }}</p>
+        <p><strong>Consultation Fee:</strong> ₹{{ doctor.fee }}</p>
+        <p><strong>About:</strong> {{ doctor.bio }}</p>
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+

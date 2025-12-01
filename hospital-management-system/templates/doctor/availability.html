@@ -7,11 +7,11 @@
         color: black;
     }
     .slot-green {
-        background: green;
+        background: rgb(68, 144, 68);
         color: white;
     }
     .slot-red {
-        background: red;
+        background: rgb(219, 56, 56);
         color: white;
     }
 </style>
@@ -99,11 +99,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
             // update colours
             if (checkbox.checked) {
-                // selected → green
+                // selected becomes green
                 box.classList.remove("slot-red", "slot-blue");
                 box.classList.add("slot-green");
             } else {
-                // unselected after save → red
+                // if unselected after save becomes red
                 box.classList.remove("slot-green");
                 box.classList.add("slot-red");
             }

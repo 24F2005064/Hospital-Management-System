@@ -15,7 +15,6 @@
 
     <div class="row">
 
-        <!-- LEFT SIDE DETAILS -->
         <div class="col-md-8">
 
             <!-- BASIC INFO -->
@@ -29,7 +28,7 @@
             <p class="text-muted">{{ doctor.bio }}</p>
 
             <!-- BUTTONS -->
-            <a href="{{ url_for('patient_availability', doctor_id=d.id) }}"
+            <a href="{{ url_for('patient_availability', doctor_id=doctor.id) }}"
                class="btn btn-primary mt-2">
                Check Availability
             </a>
@@ -41,7 +40,6 @@
 
         </div>
 
-        <!-- RIGHT SIDE PHOTO -->
         <div class="col-md-4 text-center">
             {% if doctor.photo %}
                 <img src="/{{ doctor.photo }}" class="img-fluid rounded border" alt="Doctor Photo">

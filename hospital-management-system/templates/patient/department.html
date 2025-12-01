@@ -16,7 +16,7 @@
         </div>
     </div>
 
-    <!-- OVERVIEW SECTION -->
+
     <h5>Overview</h5>
     <p class="text-muted">
         {{ department.description }}
@@ -24,25 +24,24 @@
 
     <hr>
 
-    <!-- DOCTORS LIST -->
     <h5>Doctors' List</h5>
 
     <div class="card p-3">
 
         {% if doctors %}
-            {% for d in doctors %}
+            {% for doctor in doctors %}
             <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
                 
-                <strong>Dr. {{ d.user.name }}</strong>
+                <strong>Dr. {{ doctor.user.name }}</strong>
 
                 <div>
-                    <a href="{{ url_for('patient_availability', doctor_id=d.id) }}"
+                    <a href="{{ url_for('patient_availability', doctor_id=doctor.id) }}"
 
                        class="btn btn-sm btn-primary me-2">
                        Check Availability
                     </a>
 
-                    <a href="{{ url_for('patient_view_doctor', doctor_id=d.id) }}" 
+                    <a href="{{ url_for('patient_view_doctor', doctor_id=doctor.id) }}" 
                        class="btn btn-sm btn-outline-primary">
                        More Info
                     </a>

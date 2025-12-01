@@ -1,118 +1,139 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="container mt-4">
+<div class="container admin-page">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <h2>Welcome Admin</h2>
+    <h2 class="admin-title mb-4">Welcome Admin</h2>
 
-    <!-- Search + Create Doctor -->
-    <form method="GET" class="input-group mb-4">
-        <input type="text" class="form-control" name="search"
-               placeholder="doctor, patient, department..."
-               value="{{ search }}">
+    <!-- Search and Create Doctor -->
+    <form method="GET" class="d-flex align-items-center gap-3 mb-4">
+
+        <input type="text"
+            class="form-control"
+            name="search"
+            placeholder="doctor, patient, department..."
+            value="{{ search }}">
+
         <button class="btn btn-primary">Search</button>
-
-        <a href="{{ url_for('admin_add_doctors') }}" class="btn btn-success ms-2">
-            Create
-        </a>
     </form>
 
     <!-- Registered Doctors -->
-    <div class="card mb-4">
-        <div class="card-header bg-secondary text-white">
-            Registered Doctors
+   <div class="admin-section">
+        <div class="section-title d-flex justify-content-between align-items-center">
+            <span>Registered Doctors</span>
+
+            <a href="{{ url_for('admin_add_doctors') }}" class="btn btn-success">
+                Create
+            </a>
         </div>
-        <ul class="list-group list-group-flush">
-            {% for d in doctors %}
-            <li class="list-group-item d-flex justify-content-between">
-                {{ d.name }} — {{ d.doctor_profile.specialization }}
 
-                <div>
-                    <a href="{{ url_for('admin_edit_doctors', doctor_id=d.doctor_profile.id) }}"
-                        class="btn btn-warning btn-sm">Edit</a>
+        {% for d in doctors %}
+        <div class="admin-row">
+            <span><strong>{{ d.name }}</strong> — {{ d.doctor_profile.specialization }}</span>
 
-                    <a href="{{ url_for('admin_delete_doctor', doctor_id=d.doctor_profile.id) }}"
-                        class="btn btn-danger btn-sm"
-                        onclick="return confirm('Permanently delete this doctor? This cannot be undone!');">
-                        Delete
-                    </a>
+            <div>
+                <a href="{{ url_for('admin_edit_doctors', doctor_id=d.doctor_profile.id) }}"
+                   class="btn btn-warning btn-sm">Edit</a>
 
-                    <a href="{{ url_for('admin_blacklist_doctor', doctor_id=d.doctor_profile.id) }}"
-                        class="btn btn-dark btn-sm"
-                        onclick="return confirm('Blacklist this doctor? They cannot log in again.');">
-                        Blacklist
-                    </a>
-                </div>
-            </li>
-            {% endfor %}
-        </ul>
+                <a href="{{ url_for('admin_delete_doctor', doctor_id=d.doctor_profile.id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Permanently delete this doctor? This cannot be undone!');">
+                    Delete
+                </a>
+
+                <a href="{{ url_for('admin_blacklist_doctor', doctor_id=d.doctor_profile.id) }}"
+                   class="btn btn-dark btn-sm"
+                   onclick="return confirm('Blacklist this doctor? They cannot log in again.');">
+                    Block
+                </a>
+            </div>
+        </div>
+        {% endfor %}
     </div>
 
     <!-- Registered Patients -->
-    <div class="card mb-4">
-        <div class="card-header bg-secondary text-white">
-            Registered Patients
+    <div class="admin-section">
+        <div class="section-title">Registered Patients</div>
+
+        {% for p in patients %}
+        <div class="admin-row">
+            <span><strong>{{ p.name }}</strong> — {{ p.email }}</span>
+
+            <div>
+                <a href="{{ url_for('admin_edit_patient', user_id=p.id) }}"
+                   class="btn btn-warning btn-sm">Edit</a>
+
+                <a href="{{ url_for('admin_delete_patient', user_id=p.id) }}"
+                   class="btn btn-danger btn-sm">Delete</a>
+
+                <a href="{{ url_for('admin_blacklist_patient', user_id=p.id) }}"
+                   class="btn btn-dark btn-sm">
+                   Block
+                </a>
+            </div>
         </div>
-        <ul class="list-group list-group-flush">
-            {% for p in patients %}
-            <li class="list-group-item d-flex justify-content-between">
-                {{ p.name }} — {{ p.email }}
-
-                <div>
-                    <a href="{{ url_for('admin_edit_patient', user_id=p.id) }}"
-                        class="btn btn-warning btn-sm">Edit</a>
-
-                    <a href="{{ url_for('admin_delete_patient', user_id=p.id) }}"
-                       class="btn btn-danger btn-sm">Delete</a>
-
-                    <a class="btn btn-dark btn-sm"
-                       onclick="alert('Blacklist logic can be added');">
-                       Blacklist
-                    </a>
-                    
-                </div>
-            </li>
-            {% endfor %}
-        </ul>
+        {% endfor %}
     </div>
 
     <!-- Upcoming Appointments -->
-    <div class="card mb-4">
-        <div class="card-header bg-primary text-white">
-            Upcoming Appointments (Next 7 Days)
+    <div class="admin-section">
+        <div class="section-title">Upcoming Appointments (Next 7 Days)</div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sr No.</th>
+                        <th>Patient Name</th>
+                        <th>Doctor Name</th>
+                        <th>Department</th>
+                        <th>Patient History</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for a in appointments %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ a.patient.name }}</td>
+                        <td>{{ a.doctor.user.name }}</td>
+                        <td>{{ a.doctor.department.name }}</td>
+
+                        <td>
+                            <a href="{{ url_for('admin_view_patient_history', patient_id=a.patient.id) }}"
+                               class="btn btn-info btn-sm">
+                               View
+                            </a>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
         </div>
-
-        <table class="table table-bordered mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Sr No.</th>
-                    <th>Patient Name</th>
-                    <th>Doctor Name</th>
-                    <th>Department</th>
-                    <th>Patient History</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for a in appointments %}
-                <tr>
-                    <td>{{ loop.index }}</td>
-                    <td>{{ a.patient.name }}</td>
-                    <td>{{ a.doctor.user.name }}</td>
-                    <td>{{ a.doctor.department.name }}</td>
-
-                    <td>
-                        <a href="{{url_for('admin_view_patient_history', patient_id=a.patient.id) }}"
-                           class="btn btn-info btn-sm">View</a>
-                    </td>
-
-                </tr>
-                {% endfor %}
-            </tbody>
-
-        </table>
     </div>
 
 </div>
+
+<script>
+const input = document.querySelector("input[name='search']");
+const form = document.getElementById("searchForm");
+
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        form.submit();
+    }
+});
+
+input.addEventListener("input", function() {
+    if (this.value.trim() === "") {
+        window.location.href = "{{ url_for('admin_dashboard') }}";
+    }
+});
+</script>
+
 
 {% endblock %}

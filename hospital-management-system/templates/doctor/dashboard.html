@@ -3,92 +3,92 @@
 
 <div class="container mt-4">
 
-    <!-- HEADER -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3>Welcome Dr. {{ doctor.user.name }}</h3>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Welcome, Dr. {{ doctor.user.name }}</h2>
+
+        <a href="{{ url_for('doctor_profile') }}">
+            <img src="{{ url_for('static', filename=doctor.photo) if doctor.photo else url_for('static', filename='images/default_user.png') }}"
+                 class="doctor-avatar" alt="Profile">
+        </a>
     </div>
 
-    <!-- UPCOMING APPOINTMENTS -->
-    <h5 class="mt-4">Upcoming Appointments</h5>
+    <div class="admin-section">
+        <div class="section-title">Upcoming Appointments (Next 7 Days)</div>
 
-    <table class="table table-bordered mt-2">
-        <thead class="table-light">
-            <tr>
-                <th>Sr No.</th>
-                <th>Patient Name</th>
-                <th>Patient History</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+        {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Patient</th>
+                        <th>History</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
 
-        <tbody>
-            {% if appointments %}
-                {% for appt in appointments %}
-                <tr>
-                    <td>{{ loop.index }}</td>
-                    <td>{{ appt.patient.name }}</td>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ appt.patient.name }}</td>
 
-                    <!-- VIEW HISTORY BUTTON -->
-                    <td>
-                        <a class="btn btn-sm btn-primary"
-                           href="{{ url_for('doctor_patient_history', patient_id=appt.patient.id) }}">View</a>
-                    </td>
+                        <!-- HISTORY BUTTON -->
+                        <td>
+                            <a class="btn view-btn btn-sm"
+                               href="{{ url_for('doctor_patient_history', patient_id=appt.patient.id) }}">
+                                View
+                            </a>
+                        </td>
 
-                    <!-- ACTION BUTTONS (NO FUNCTIONALITY YET) -->
-                    <td>
-                        <!-- UPDATE BUTTON -->
-                        <a href="{{ url_for('doctor_treatment_form', appointment_id=appt.id) }}"
-                        class="btn btn-sm btn-primary">Update</a>
+                        <!-- ACTION BUTTONS -->
+                        <td>
+                            <a href="{{ url_for('doctor_treatment_form', appointment_id=appt.id) }}"
+                               class="btn btn-primary btn-sm mb-1">Update</a>
 
-                        <!-- MARK AS COMPLETE -->
-                        <a href="{{ url_for('doctor_mark_complete', appointment_id=appt.id) }}"
-                        class="btn btn-sm btn-success"
-                        onclick="return confirm('Mark this appointment as completed?');">
-                        Mark Complete
-                        </a>
+                            <a href="{{ url_for('doctor_mark_complete', appointment_id=appt.id) }}"
+                               class="btn btn-success btn-sm mb-1"
+                               onclick="return confirm('Mark this appointment as completed?');">
+                               Complete
+                            </a>
 
-                        <!-- CANCEL -->
-                        <a href="{{ url_for('doctor_cancel_appointment', appointment_id=appt.id) }}"
-                        class="btn btn-sm btn-danger"
-                        onclick="return confirm('Cancel this appointment?');">
-                        Cancel
-                        </a>
-                    </td>
+                            <a href="{{ url_for('doctor_cancel_appointment', appointment_id=appt.id) }}"
+                               class="btn btn-danger btn-sm mb-1"
+                               onclick="return confirm('Cancel this appointment?');">
+                               Cancel
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
 
-                </tr>
-                {% endfor %}
-            {% else %}
-            <tr>
-                <td colspan="4" class="text-center text-muted">
-                    No upcoming appointments.
-                </td>
-            </tr>
-            {% endif %}
-        </tbody>
-    </table>
+            </table>
+        </div>
 
-    <!-- ASSIGNED PATIENTS -->
-    <h5 class="mt-5">Assigned Patients</h5>
+        {% else %}
+            <p class="text-muted">No upcoming appointments.</p>
+        {% endif %}
+    </div>
 
-    <ul class="list-group mb-4">
+    <div class="admin-section">
+        <div class="section-title">Assigned Patients</div>
+
         {% if patients %}
             {% for p in patients %}
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                {{ p.name }}
+            <div class="admin-row">
+                <span><strong>{{ p.name }}</strong></span>
+
                 <a href="{{ url_for('doctor_patient_history', patient_id=p.id) }}"
-                    class="btn btn-sm btn-outline-primary">
-                    View History
-                </a>
-            </li>
+                   class="btn view-btn btn-sm">View History</a>
+            </div>
             {% endfor %}
         {% else %}
-            <li class="list-group-item text-muted">No assigned patients yet.</li>
+            <p class="text-muted">No assigned patients yet.</p>
         {% endif %}
-    </ul>
+    </div>
 
-    <!-- PROVIDE AVAILABILITY -->
     <div class="text-end">
-        <a class="btn btn-success" href="{{ url_for('doctor_availability')}}">
+        <a class="btn btn-success" href="{{ url_for('doctor_availability') }}">
             Provide Availability
         </a>
     </div>
@@ -96,4 +96,5 @@
 </div>
 
 {% endblock %}
+
 

@@ -44,7 +44,7 @@ class Doctor(db.Model):
     bio = db.Column(db.Text)
     fee = db.Column(db.Integer)                 
     photo = db.Column(db.String(300))  
-    license_no = db.Column(db.String(100), unique=True, nullable=False)         
+    license_no = db.Column(db.String(10), unique=True, nullable=False)         
 
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable = False)
 
@@ -62,7 +62,7 @@ class Appointment(db.Model):
     doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.id'), nullable=False)
 
     date = db.Column(db.Date, nullable=False)
-    slot = db.Column(db.String(50), nullable=False)  # e.g. "08:00 AM - 09:00 AM"
+    slot = db.Column(db.String(50), nullable=False) 
 
     symptoms = db.Column(db.String(500))
     status = db.Column(db.String(20), nullable=False, default="booked")
@@ -97,7 +97,6 @@ class DoctorAvailability(db.Model):
     date = db.Column(db.Date, nullable=False)
     time_slot = db.Column(db.String(50), nullable=False)  
 
-    #No duplicates
     __table_args__ = (
         db.UniqueConstraint('doctor_id', 'date', 'time_slot'),
     )

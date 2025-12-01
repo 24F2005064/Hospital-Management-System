@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect,  url_for, flash
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user 
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 from sqlalchemy.orm import aliased
 
 from extensions import db
@@ -147,7 +148,7 @@ DEPARTMENT_TESTS = {
 
 app = Flask(__name__)
 
-#Config
+
 app.config['SECRET_KEY'] = 'mysupersecretkey'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///hospital.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -270,11 +271,18 @@ def admin_dashboard():
     search = request.args.get("search", "")
 
     # Filter doctors
-    doctor_query = User.query.filter_by(role="doctor", is_active=True)
+    doctor_query = (
+        User.query
+            .join(Doctor, Doctor.user_id == User.id)
+            .join(Department, Department.id == Doctor.department_id)
+            .filter(User.role == "doctor", User.is_active == True)
+    )
+
     if search:
         doctor_query = doctor_query.filter(
             (User.name.ilike(f"%{search}%")) |
-            (User.email.ilike(f"%{search}%"))
+            (User.email.ilike(f"%{search}%")) |
+            (Department.name.ilike(f"%{search}%"))
         )
     doctors = doctor_query.all()
 
@@ -297,8 +305,10 @@ def admin_dashboard():
         .join(User, User.id == Appointment.patient_id) \
         .filter(
             Appointment.date >= today,
-            Appointment.date <= week_end
-        ).order_by(Appointment.date).all()
+            Appointment.date <= week_end,
+            Appointment.status!="cancelled",
+            Appointment.status!="completed",
+        ).order_by(Appointment.date,Appointment.slot).all()
 
     return render_template(
         "admin/dashboard.html",
@@ -324,6 +334,7 @@ def admin_add_doctors():
         phone = request.form['phone']
         gender = request.form['gender']
         age = request.form['age']
+        password = request.form['password']
         department_id = request.form['department_id']
         specialization = request.form['specialization']
 
@@ -339,9 +350,12 @@ def admin_add_doctors():
         # Photo upload
         photo_file = request.files.get("photo")
         if photo_file and photo_file.filename != "":
-            filename = photo_file.filename
-            photo_path = "static/photos/" + filename
-            photo_file.save(photo_path)
+            if not photo_file.filename.lower().endswith((".png", ".jpg", ".jpeg")):
+                flash("Only PNG and JPG/JPEG images are allowed!", "danger")
+                return redirect(request.url)
+            filename = secure_filename(photo_file.filename)
+            photo_path = "photos/" + filename              
+            photo_file.save("static/" + photo_path) 
         else:
             photo_path = None
 
@@ -356,6 +370,8 @@ def admin_add_doctors():
         if existing_license:
             flash("License number already exists!", "danger")
             return redirect(url_for('admin_add_doctors'))
+        
+        hashed_password = generate_password_hash(password)
 
         # Create user account
         user = User(
@@ -364,7 +380,7 @@ def admin_add_doctors():
             phone=phone,
             gender=gender,
             age=age,
-            password=generate_password_hash("doctor123"),
+            password=hashed_password,
             role="doctor"
         )
         db.session.add(user)
@@ -413,7 +429,9 @@ def admin_edit_doctors(doctor_id):
         doctor.user.phone = request.form['phone']
         doctor.user.gender = request.form['gender']
         doctor.user.age = request.form['age']
-
+        new_password = request.form.get("password")
+        if new_password:
+            doctor.user.password = generate_password_hash(new_password)
         # Update doctor profile
         doctor.specialization = request.form['specialization']
         doctor.department_id = request.form['department_id']
@@ -427,13 +445,22 @@ def admin_edit_doctors(doctor_id):
 
         # Photo update only if new uploaded
         photo_file = request.files.get("photo")
+        photo_path = doctor.photo  
+
         if photo_file and photo_file.filename != "":
             filename = photo_file.filename
-            photo_path = "static/photos/" + filename
-            photo_file.save(photo_path)
-            doctor.photo = photo_path
 
-        # license_no NOT editable → no change
+            #Restrict file types
+            if not filename.lower().endswith(('.png', '.jpg', '.jpeg')):
+                flash("Only PNG, JPG and JPEG files are allowed!", "danger")
+                return redirect(request.url)
+
+            photo_path = "photos/" + filename 
+            file_save_path = "static/" + photo_path
+
+            photo_file.save(file_save_path)
+
+            doctor.photo = photo_path
 
         db.session.commit()
 
@@ -473,19 +500,15 @@ def admin_delete_doctor(doctor_id):
     doctor = Doctor.query.get_or_404(doctor_id)
     user = doctor.user
 
-    # Delete all treatments linked to doctor's appointments
     for appt in doctor.appointment:
         if appt.treatment:
             db.session.delete(appt.treatment)
 
-    # Delete all appointments for this doctor
     for appt in doctor.appointment:
         db.session.delete(appt)
 
-    # Delete doctor profile
     db.session.delete(doctor)
 
-    # Delete user account
     db.session.delete(user)
     db.session.commit()
 
@@ -495,7 +518,6 @@ def admin_delete_doctor(doctor_id):
 
 
 #Admin-Patient buttons
-
 @app.route('/admin/patients/edit/<int:user_id>', methods=['GET', 'POST'])
 @login_required
 def admin_edit_patient(user_id):
@@ -567,16 +589,19 @@ def admin_view_patient_history(patient_id):
 
     patient = User.query.get_or_404(patient_id)
 
-    # Collect all treatments through patient appointments
-    treatments = []
-    for appt in patient.patient_appointments:
-        if appt.treatment:
-            treatments.append(appt.treatment)
+    # Only completed appointments 
+    history = Appointment.query \
+        .filter(
+            Appointment.patient_id == patient_id,
+            Appointment.status == "completed",
+        ) \
+        .order_by(Appointment.date.desc()) \
+        .all()
 
     return render_template(
         "history.html",
         patient=patient,
-        treatments=treatments,
+        history=history,
         back_url=url_for('admin_dashboard')
     )
 
@@ -629,6 +654,17 @@ def doctor_dashboard():
 
 
 #Doctor-buttons
+@app.route('/doctor/profile')
+@login_required
+def doctor_profile():
+    if current_user.role != "doctor":
+        flash("Unauthorized access!", "danger")
+        return redirect(url_for('login'))
+
+    doctor = Doctor.query.filter_by(user_id=current_user.id).first()
+
+    return render_template("doctor/profile.html", doctor=doctor)
+
 @app.route('/doctor/treatment/<int:appointment_id>', methods=["GET", "POST"])
 @login_required
 def doctor_treatment_form(appointment_id):
@@ -652,11 +688,11 @@ def doctor_treatment_form(appointment_id):
 
         visit_type = request.form.get("visit_type")
 
-        # MULTIPLE TESTS
+        # Multiple tests
         test_list = request.form.getlist("test_done")
         test_done = ",".join(test_list)
 
-        # MULTIPLE MEDICINES
+        # Multiple medicines
         names = request.form.getlist("med_name")
         doses = request.form.getlist("med_dose")
         med_pairs = [f"{n}:{d}" for n, d in zip(names, doses) if n]
@@ -702,7 +738,7 @@ def doctor_mark_complete(appointment_id):
 
     appointment = Appointment.query.get_or_404(appointment_id)
 
-    # Security: Doctor can update only HIS appointment
+    #Doctor can update only HIS appointment
     doctor = Doctor.query.filter_by(user_id=current_user.id).first()
     if appointment.doctor_id != doctor.id:
         flash("You cannot modify this appointment.", "danger")
@@ -729,7 +765,6 @@ def doctor_cancel_appointment(appointment_id):
         flash("You cannot cancel this appointment.", "danger")
         return redirect(url_for("doctor_dashboard"))
 
-    # HARD DELETE
     if appointment.treatment:
         db.session.delete(appointment.treatment)
 
@@ -746,15 +781,12 @@ def doctor_patient_history(patient_id):
         flash("Unauthorized access!", "danger")
         return redirect(url_for('login'))
 
-    # Get doctor record
-    doctor = Doctor.query.filter_by(user_id=current_user.id).first()
-
     patient = User.query.get_or_404(patient_id)
 
     history = Appointment.query \
         .filter(
             Appointment.patient_id == patient_id,
-            Appointment.doctor_id == doctor.id
+            Appointment.status == "completed"
         ) \
         .order_by(Appointment.date.desc(), Appointment.slot.desc()) \
         .all()
@@ -775,7 +807,6 @@ def doctor_availability():
 
     doctor = Doctor.query.filter_by(user_id=current_user.id).first()
 
-    # Next 7 days
     days = [(date.today() + timedelta(days=i)) for i in range(7)]
 
     # Fetch existing availability
@@ -872,7 +903,15 @@ def patient_history():
         return redirect(url_for('login'))
 
     patient = current_user
-    history = patient.patient_appointments
+
+    # Only completed appointments should appear in history
+    history = Appointment.query \
+        .filter(
+            Appointment.patient_id == patient.id,
+            Appointment.status == "completed"
+        ) \
+        .order_by(Appointment.date.desc(), Appointment.slot.desc()) \
+        .all()
 
     return render_template(
         "history.html",
@@ -961,16 +1000,16 @@ def patient_book():
         date_str, slot = item.split("||")
         date_obj = datetime.strptime(date_str, "%Y-%m-%d").date()
 
-        # 1️⃣ Prevent patient from booking 2 appointments at same time
+        #Prevent patient from booking 2 appointments at same time
         patient_conflict = Appointment.query.filter_by(
             patient_id=current_user.id,
             date=date_obj,
             slot=slot
         ).first()
         if patient_conflict:
-            continue  # skip this slot
+            continue 
 
-        # 2️⃣ Prevent double booking with this doctor
+        #Prevent double booking with this doctor
         doctor_conflict = Appointment.query.filter_by(
             doctor_id=doctor_id,
             date=date_obj,
@@ -979,7 +1018,7 @@ def patient_book():
         if doctor_conflict:
             continue  # skip this slot
 
-        # 3️⃣ Create appointment
+        #Create appointment
         appt = Appointment(
             patient_id=current_user.id,
             doctor_id=doctor_id,
@@ -1013,8 +1052,6 @@ def patient_cancel_appointment(appointment_id):
         flash("You cannot cancel this appointment.", "danger")
         return redirect(url_for('patient_dashboard'))
 
-    # HARD DELETE
-    # Also delete treatment if it exists
     if appt.treatment:
         db.session.delete(appt.treatment)
 
